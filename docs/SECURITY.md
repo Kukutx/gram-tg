@@ -1,5 +1,11 @@
 # 安全设计
 
+## 报告漏洞 · Reporting a vulnerability
+
+发现漏洞请不要开公开 Issue，用 [GitHub 私下报告漏洞](https://github.com/Kukutx/gram-tg/security/advisories/new)（Security → Report a vulnerability），写清测试的提交、复现步骤和影响（例如不在客服群的人能查看工单）。这是个人维护的项目，会尽快确认和修复，但不承诺固定的响应时间；只维护 `develop` 分支的最新代码。
+
+Please do not open a public issue. Report it through [GitHub's private vulnerability reporting](https://github.com/Kukutx/gram-tg/security/advisories/new) with the commit you tested, the steps to reproduce and the impact. This is a personally maintained project; only the latest code on `develop` is maintained.
+
 ## Token 与 Webhook
 
 - `BOT_TOKEN`、`WEBHOOK_SECRET`、`METRICS_TOKEN` 和数据库密码只从环境变量或 Secret Manager 注入，不进入源码、URL、日志或镜像。`.env` 已被 Git 和 Docker 构建忽略。
@@ -35,4 +41,4 @@
 
 - Telegram 发送与数据库确认之间无法做到恰好一次：崩溃窗口内一条消息可能重发一次。不要在此基础上直接承载支付等有副作用的业务。
 - 已发到 Telegram 的消息、用户下载的导出文件、数据库备份不会因删除而撤回，隐私说明已告知用户。
-- 运行时容器使用非 root 用户。依赖通过已提交的 `pnpm-lock.yaml` 固定，CI 执行 `pnpm audit`。
+- 运行时容器使用非 root 用户。依赖通过已提交的 `pnpm-lock.yaml` 固定，CI 执行 `pnpm audit`；`security.yml` 在每个 PR、推送和每周做 CodeQL 代码扫描、gitleaks 密钥扫描、依赖审查和工作流审计（zizmor），Dependabot 每周提依赖更新（新版本满 7 天才提）。
