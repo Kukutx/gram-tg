@@ -1,6 +1,6 @@
 # 交接说明（给接手的人和 AI 会话）
 
-先读这一页，再读 [README.md](README.md)、[docs/DEPLOY.md](docs/DEPLOY.md)、[docs/OPERATIONS.md](docs/OPERATIONS.md) 和 [CHANGELOG.md](CHANGELOG.md)。最后更新：2026-11-29。
+先读这一页，再读 [README.md](README.md)、[docs/DEPLOY.md](docs/DEPLOY.md)、[docs/OPERATIONS.md](docs/OPERATIONS.md) 和 [CHANGELOG.md](CHANGELOG.md)。最后更新：2026-12-15。
 
 ## 这是什么
 
@@ -15,8 +15,8 @@ Telegram 客服 / 工单机器人：grammY + Fastify + PostgreSQL（Prisma 7）�
 ## 必须遵守
 
 - **不花钱**：只用永久免费资源。Oracle 账户已升级为按量付费（因为米兰区域免费容量不足），但只用 Always Free 额度，并设了预算提醒。
-- 免费的 Arm 额度（4 OCPU / 24 GB）分成两台：一台 1 OCPU / 6 GB 给本机器人，另一份留给主人的另一个聊天机器人项目。**任何部署命令都要带 `GRAM_OCPUS=1 GRAM_MEMORY_GB=6`。**
-- 主人不是技术人员，用中文交流：回复要简短、直白，尽量给"一条命令"的方案，能自己做的就自己做。
+- 免费的 Arm 额度（4 OCPU / 24 GB）是整个 Oracle 账户共用的，账户里还有主人别的机器；本机器人只用一台 1 OCPU / 6 GB。**任何部署命令都要带 `GRAM_OCPUS=1 GRAM_MEMORY_GB=6`。**
+- 主人用中文交流：回复简短、直白，先写结论；能自己做的就自己做。
 - 仓库是公开的：不要提交令牌、密码、IP、邮箱等任何密钥或个人信息。
 
 ## 手动重新部署（一般不需要）
@@ -24,8 +24,10 @@ Telegram 客服 / 工单机器人：grammY + Fastify + PostgreSQL（Prisma 7）�
 在 Oracle Cloud 控制台打开 Cloud Shell，运行：
 
 ```bash
-GRAM_OCPUS=1 GRAM_MEMORY_GB=6 bash <(curl -fsSL https://raw.githubusercontent.com/Kukutx/gram/develop/deploy/oracle-free.sh)
+GRAM_OCPUS=1 GRAM_MEMORY_GB=6 bash <(curl -fsSL https://raw.githubusercontent.com/Kukutx/gram-tg/develop/deploy/oracle-free.sh)
 ```
+
+仓库 2026-12-06 从 `Kukutx/gram` 改名为 `Kukutx/gram-tg`。部署脚本、README、`docs/DEPLOY.md` 和服务器上的 Git 远端还写着旧名字，现在靠 GitHub 的改名跳转能用；以后若有仓库用回 `Kukutx/gram` 这个名字，跳转就失效，所以动部署前先把这些地方改成 `gram-tg`。
 
 重复运行不会再提问（令牌已保存在服务器上；要换令牌加 `GRAM_CHANGE_TOKEN=1`）。刚合并完时 raw 地址有约 5 分钟缓存，可以把 `develop` 换成具体的提交 SHA。Cloud Shell 是 FIPS 环境（不能用 ed25519 密钥），长时间不动会断开。
 
@@ -44,4 +46,4 @@ GRAM_OCPUS=1 GRAM_MEMORY_GB=6 bash <(curl -fsSL https://raw.githubusercontent.co
 ## 依赖和后续
 
 - Node 保持在 24 LTS（Docker 镜像和 `@types/node` 一起）；Dependabot 已设置为不自动提 Node 大版本，要升级时两处一起改并完整测试。小版本更新会合并成一个 PR。
-- 计划搬进 "Viper" 单仓库；本仓库目前是备份。
+- 计划以后并进另一个聊天助手项目，作为它的 Telegram 渠道；在那之前本仓库就是这个机器人唯一的代码（没有搬进 Viper）。
