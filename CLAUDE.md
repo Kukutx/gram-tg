@@ -27,7 +27,7 @@ Telegram 客服 / 工单机器人：grammY + Fastify + PostgreSQL（Prisma 7）�
 GRAM_OCPUS=1 GRAM_MEMORY_GB=6 bash <(curl -fsSL https://raw.githubusercontent.com/Kukutx/gram-tg/develop/deploy/oracle-free.sh)
 ```
 
-仓库 2026-12-06 从 `Kukutx/gram` 改名为 `Kukutx/gram-tg`。部署脚本、README、`docs/DEPLOY.md` 和服务器上的 Git 远端还写着旧名字，现在靠 GitHub 的改名跳转能用；以后若有仓库用回 `Kukutx/gram` 这个名字，跳转就失效，所以动部署前先把这些地方改成 `gram-tg`。
+仓库 2026-12-06 从 `Kukutx/gram` 改名为 `Kukutx/gram-tg`，部署脚本、README 和 `docs/DEPLOY.md` 都已用新名字。改名前装好的服务器，Git 远端还是旧地址，只靠 GitHub 的改名跳转能用（以后若有仓库用回 `Kukutx/gram` 这个名字，跳转就失效）；`deploy/server-install.sh` 在它下一次更新时把远端改成新地址。
 
 重复运行不会再提问（令牌已保存在服务器上；要换令牌加 `GRAM_CHANGE_TOKEN=1`）。刚合并完时 raw 地址有约 5 分钟缓存，可以把 `develop` 换成具体的提交 SHA。Cloud Shell 是 FIPS 环境（不能用 ed25519 密钥），长时间不动会断开。
 

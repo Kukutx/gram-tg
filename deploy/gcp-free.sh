@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One command, run in Google Cloud Shell (https://shell.cloud.google.com):
 #
-#   bash <(curl -fsSL https://raw.githubusercontent.com/Kukutx/gram/develop/deploy/gcp-free.sh)
+#   bash <(curl -fsSL https://raw.githubusercontent.com/Kukutx/gram-tg/develop/deploy/gcp-free.sh)
 #
 # It creates (or reuses) a project, links billing, creates one always-free e2-micro VM
 # (us-central1, 30 GB standard disk), finds your Telegram ID, installs Docker and starts
@@ -14,7 +14,7 @@ set -euo pipefail
 
 VM="${GRAM_VM:-gram-bot}"
 REF="${GRAM_REF:-develop}"
-RAW="https://raw.githubusercontent.com/Kukutx/gram/$REF/deploy"
+RAW="https://raw.githubusercontent.com/Kukutx/gram-tg/$REF/deploy"
 # Only these regions are part of the e2-micro free tier.
 ZONES=(${GRAM_ZONE:-us-central1-a us-central1-b us-central1-c us-central1-f us-west1-b us-west1-a us-east1-b us-east1-c})
 

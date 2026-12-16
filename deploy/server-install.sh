@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs or updates gram on a fresh Debian/Ubuntu server (any provider), as root:
 #
-#   curl -fsSL https://raw.githubusercontent.com/Kukutx/gram/develop/deploy/server-install.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/Kukutx/gram-tg/develop/deploy/server-install.sh | sudo bash
 #
 # Safe to re-run: it pulls the latest code and redeploys. Settings live in /opt/gram/.env.
 # It also schedules deploy/auto-update.sh, so the server keeps itself current afterwards.
@@ -10,7 +10,7 @@
 set -euo pipefail
 
 GRAM_DIR="${GRAM_DIR:-/opt/gram}"
-GRAM_REPO="${GRAM_REPO:-https://github.com/Kukutx/gram.git}"
+GRAM_REPO="${GRAM_REPO:-https://github.com/Kukutx/gram-tg.git}"
 GRAM_REF="${GRAM_REF:-$(cat /etc/gram/ref 2>/dev/null || echo develop)}"
 INSTALL_ENV=/etc/gram/env.install
 
@@ -70,6 +70,14 @@ say "Code: $GRAM_REPO ($GRAM_REF)"
 install -d -m 700 /etc/gram
 echo "$GRAM_REF" > /etc/gram/ref
 if [[ -d "$GRAM_DIR/.git" ]]; then
+  # The repository was renamed from Kukutx/gram to Kukutx/gram-tg. Servers cloned before that
+  # still fetch the old address, which works only through GitHub's rename redirect, and the
+  # redirect ends if a repository ever takes the old name again: point them at the new one.
+  case "$(git -C "$GRAM_DIR" remote get-url origin 2>/dev/null || true)" in
+    https://github.com/Kukutx/gram | https://github.com/Kukutx/gram.git)
+      git -C "$GRAM_DIR" remote set-url origin https://github.com/Kukutx/gram-tg.git
+      ;;
+  esac
   # The daily update passes the exact commit it fetched (GRAM_COMMIT); otherwise take the branch tip.
   if [[ -n "${GRAM_COMMIT:-}" ]] && git -C "$GRAM_DIR" cat-file -e "$GRAM_COMMIT^{commit}" 2>/dev/null; then
     git -C "$GRAM_DIR" checkout --quiet --force -B deploy "$GRAM_COMMIT"

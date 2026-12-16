@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One command, run in Oracle Cloud Shell (Oracle Cloud console → the >_ icon at the top right):
 #
-#   bash <(curl -fsSL https://raw.githubusercontent.com/Kukutx/gram/develop/deploy/oracle-free.sh)
+#   bash <(curl -fsSL https://raw.githubusercontent.com/Kukutx/gram-tg/develop/deploy/oracle-free.sh)
 #
 # It creates (or reuses) a network and one Always Free server in your home region
 # (Ampere A1: 2 OCPUs, 12 GB; falls back to the 1 GB AMD micro if Arm capacity is out),
@@ -15,7 +15,7 @@ set -euo pipefail
 
 VM="${GRAM_VM:-gram-bot}"
 REF="${GRAM_REF:-develop}"
-RAW="https://raw.githubusercontent.com/Kukutx/gram/$REF/deploy"
+RAW="https://raw.githubusercontent.com/Kukutx/gram-tg/$REF/deploy"
 OCPUS="${GRAM_OCPUS:-2}"
 MEMORY_GB="${GRAM_MEMORY_GB:-12}"
 KEY="$HOME/.ssh/gram_oci"
