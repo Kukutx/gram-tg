@@ -152,24 +152,25 @@ suite('one-command install scripts', () => {
       const script = read('server-install.sh');
       const move =
         script.match(
-          /\n {2}case "\$\(git -C "\$GRAM_DIR" remote get-url origin[\s\S]*?\n {2}esac\n/,
+          /\n {2}case "\$\(git -C "\$GRAM_DIR" config --get remote\.origin\.url[\s\S]*?\n {2}esac\n/,
         )?.[0] ?? '';
       expect(move).not.toBe('');
-      // It runs on every update, and before the fetch of a manual re-run.
-      expect(script.indexOf(move)).toBeLessThan(script.indexOf('fetch --quiet --depth 1 origin'));
+      // On an installed server, before both ways of taking new code: the daily update's
+      // checkout of the commit it fetched and a manual re-run's own fetch.
+      const at = script.indexOf(move);
+      expect(at).toBeGreaterThan(script.indexOf('if [[ -d "$GRAM_DIR/.git" ]]; then'));
+      expect(at).toBeLessThan(script.indexOf('if [[ -n "${GRAM_COMMIT:-}" ]]'));
       const dir = mkdtempSync(join(tmpdir(), 'gram-remote-'));
+      const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
       const git = (...args: string[]) =>
-        spawnSync('git', ['-C', dir, ...args], {
-          encoding: 'utf8',
-          env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' },
-        });
+        spawnSync('git', ['-C', dir, ...args], { encoding: 'utf8', env });
       const originAfterInstall = (url: string) => {
         git('remote', 'set-url', 'origin', url);
         const run = spawnSync('bash', ['-c', `set -euo pipefail\n${move}`], {
-          env: { ...process.env, GRAM_DIR: dir },
+          env: { ...env, GRAM_DIR: dir },
         });
         expect(run.status, run.stderr.toString()).toBe(0);
-        return git('remote', 'get-url', 'origin').stdout.trim();
+        return git('config', '--get', 'remote.origin.url').stdout.trim();
       };
       try {
         git('init', '-q');

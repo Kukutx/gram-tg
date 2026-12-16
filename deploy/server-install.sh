@@ -73,7 +73,7 @@ if [[ -d "$GRAM_DIR/.git" ]]; then
   # The repository was renamed from Kukutx/gram to Kukutx/gram-tg. Servers cloned before that
   # still fetch the old address, which works only through GitHub's rename redirect, and the
   # redirect ends if a repository ever takes the old name again: point them at the new one.
-  case "$(git -C "$GRAM_DIR" remote get-url origin 2>/dev/null || true)" in
+  case "$(git -C "$GRAM_DIR" config --get remote.origin.url 2>/dev/null || true)" in
     https://github.com/Kukutx/gram | https://github.com/Kukutx/gram.git)
       git -C "$GRAM_DIR" remote set-url origin https://github.com/Kukutx/gram-tg.git
       ;;
