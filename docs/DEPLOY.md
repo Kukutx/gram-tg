@@ -30,7 +30,7 @@ Oracle Cloud 的 Always Free 资源不限期免费，公网 IP 不另收费。�
 3. 登录 Oracle Cloud 控制台，点右上角的 `>_` 图标打开 Cloud Shell，粘贴并回车：
 
    ```bash
-   bash <(curl -fsSL https://raw.githubusercontent.com/Kukutx/gram/develop/deploy/oracle-free.sh)
+   bash <(curl -fsSL https://raw.githubusercontent.com/Kukutx/gram-tg/develop/deploy/oracle-free.sh)
    ```
 
 4. 按提示粘贴 Token；看到提示后在 Telegram 里给你的机器人发 `/start`。
@@ -69,7 +69,7 @@ Oracle Cloud 的 Always Free 资源不限期免费，公网 IP 不另收费。�
 3. 打开 [Cloud Shell](https://shell.cloud.google.com)，粘贴并回车：
 
    ```bash
-   bash <(curl -fsSL https://raw.githubusercontent.com/Kukutx/gram/develop/deploy/gcp-free.sh)
+   bash <(curl -fsSL https://raw.githubusercontent.com/Kukutx/gram-tg/develop/deploy/gcp-free.sh)
    ```
 
 4. 按提示粘贴 Token；看到提示后在 Telegram 里给你的机器人发 `/start`（脚本据此识别你是管理员）。
@@ -81,7 +81,7 @@ Oracle Cloud 的 Always Free 资源不限期免费，公网 IP 不另收费。�
 
 费用说明：机器和磁盘在免费额度内。Google 对外网 IPv4 地址单独计费（约 0.005 美元/小时，约 3.6 美元/月），90 天试用赠金期间由赠金抵扣，之后会产生这笔费用；预算提醒会在第一笔费用时通知你。不用时可以在控制台停止或删除 `gram-bot` 这台机器。
 
-`server-install.sh` 不依赖 GCP，任何 Debian/Ubuntu 服务器都能用：`curl -fsSL https://raw.githubusercontent.com/Kukutx/gram/develop/deploy/server-install.sh | sudo bash`，第一次运行后在 `/opt/gram/.env` 填 `BOT_TOKEN`、`ADMIN_IDS` 再运行一次。
+`server-install.sh` 不依赖 GCP，任何 Debian/Ubuntu 服务器都能用：`curl -fsSL https://raw.githubusercontent.com/Kukutx/gram-tg/develop/deploy/server-install.sh | sudo bash`，第一次运行后在 `/opt/gram/.env` 填 `BOT_TOKEN`、`ADMIN_IDS` 再运行一次。
 
 以后要扩容：给这台机器换更大的机型（停机后改机型即可，数据在磁盘上），或者把数据库换成托管 PostgreSQL（设 `EXTERNAL_DATABASE_URL`），再进一步可以迁到 [Cloud Run](GCP_DEPLOY.md)。
 
@@ -90,7 +90,7 @@ Oracle Cloud 的 Always Free 资源不限期免费，公网 IP 不另收费。�
 需要 Docker 24+ 和 Compose v2。
 
 ```bash
-git clone https://github.com/Kukutx/gram.git && cd gram
+git clone https://github.com/Kukutx/gram-tg.git && cd gram-tg
 cp .env.example .env
 ```
 

@@ -16,7 +16,9 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        image: postgres:17
+        # Docker's official image through AWS's public copy: anonymous pulls from Docker Hub on
+        # GitHub's shared runners get rate-limited (429) and fail the job before any step runs.
+        image: public.ecr.aws/docker/library/postgres:17
         env:
           POSTGRES_USER: bot
           POSTGRES_PASSWORD: bot_password

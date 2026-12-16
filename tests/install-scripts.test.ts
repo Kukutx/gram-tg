@@ -147,6 +147,52 @@ suite('one-command install scripts', () => {
   });
 
   (hasTools ? it : it.skip)(
+    'moves a server cloned under the old repository name to the new one, and no other',
+    () => {
+      const script = read('server-install.sh');
+      const move =
+        script.match(
+          /\n {2}case "\$\(git -C "\$GRAM_DIR" config --get remote\.origin\.url[\s\S]*?\n {2}esac\n/,
+        )?.[0] ?? '';
+      expect(move).not.toBe('');
+      // On an installed server, before both ways of taking new code: the daily update's
+      // checkout of the commit it fetched and a manual re-run's own fetch.
+      const at = script.indexOf(move);
+      expect(at).toBeGreaterThan(script.indexOf('if [[ -d "$GRAM_DIR/.git" ]]; then'));
+      expect(at).toBeLessThan(script.indexOf('if [[ -n "${GRAM_COMMIT:-}" ]]'));
+      const dir = mkdtempSync(join(tmpdir(), 'gram-remote-'));
+      const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
+      const git = (...args: string[]) =>
+        spawnSync('git', ['-C', dir, ...args], { encoding: 'utf8', env });
+      const originAfterInstall = (url: string) => {
+        git('remote', 'set-url', 'origin', url);
+        const run = spawnSync('bash', ['-c', `set -euo pipefail\n${move}`], {
+          env: { ...env, GRAM_DIR: dir },
+        });
+        expect(run.status, run.stderr.toString()).toBe(0);
+        return git('config', '--get', 'remote.origin.url').stdout.trim();
+      };
+      try {
+        git('init', '-q');
+        git('remote', 'add', 'origin', 'https://example.invalid/placeholder.git');
+        const renamed = 'https://github.com/Kukutx/gram-tg.git';
+        expect(originAfterInstall('https://github.com/Kukutx/gram.git')).toBe(renamed);
+        expect(originAfterInstall('https://github.com/Kukutx/gram')).toBe(renamed);
+        expect(originAfterInstall(renamed)).toBe(renamed);
+        // A fork, or any other address someone installed from, is theirs to keep.
+        expect(originAfterInstall('https://github.com/someone/gram.git')).toBe(
+          'https://github.com/someone/gram.git',
+        );
+        expect(originAfterInstall('https://github.com/Kukutx/gram-next.git')).toBe(
+          'https://github.com/Kukutx/gram-next.git',
+        );
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  );
+
+  (hasTools ? it : it.skip)(
     'self-update installs a new commit, rolls back a broken one and tells the admins once',
     () => {
       const root = mkdtempSync(join(tmpdir(), 'gram-update-'));
