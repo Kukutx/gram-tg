@@ -38,6 +38,7 @@
   - 服务器 SSH 钥匙另存在私有存储桶 `gram-keys`（与备份桶分开，备份用的只写链接写不到它）。Cloud Shell 长期不用被清空后，重新运行脚本会自动取回钥匙，不必删掉服务器。
   - `deploy/lib.sh` 新增 `dump_database` / `restore_database`（单个事务，失败不改动数据库），每日备份、更新前快照和恢复共用。
 - CI：修复 `pnpm audit` 报出的 Prisma 依赖 `effect` 漏洞（pnpm override）；两个集成测试不再受其他测试遗留的待发送消息影响。
+- 依赖：Prisma CLI 带的 `mysql2` 升到修好 SQL 注入公告（GHSA-f763-mv98-7rv9）的版本（pnpm override）。机器人只用 PostgreSQL，走不到这段代码。
 
 ### 通用部署与文档
 
