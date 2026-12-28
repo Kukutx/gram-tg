@@ -43,10 +43,10 @@
     "@grammyjs/menu": "^1.5.0",
     "@prisma/adapter-pg": "^7.0.0",
     "@prisma/client": "^7.0.0",
-    "@sentry/node": "^11.27.0",
+    "@sentry/node": "^11.29.0",
     "abort-controller": "3.0.0",
     "dotenv": "^18.0.10",
-    "fastify": "^5.12.9",
+    "fastify": "^5.12.10",
     "grammy": "^1.48.0",
     "ioredis": "^6.2.0",
     "pg": "^8.23.1",
@@ -63,8 +63,8 @@
     "prisma": "^7.0.0",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.76.0",
-    "vite": "^8.4.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   },
   "pnpm": {
