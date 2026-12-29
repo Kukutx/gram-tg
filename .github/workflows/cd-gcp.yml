@@ -27,7 +27,7 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # 只有部署这个 job 需要 OIDC 令牌去换 GCP 凭据。
+    # Only the deploy job needs an OIDC token to exchange for GCP credentials.
     permissions:
       contents: read
       id-token: write

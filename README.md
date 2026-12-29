@@ -1,46 +1,48 @@
-# grammY Telegram 客服机器人
+# grammY Telegram Support Bot
 
-TypeScript / Node.js 24 / grammY / Fastify / PostgreSQL / Prisma。用户在私聊里提交问题（文字或附件），客服在私聊或客服群里回复，双方可以多轮往来；所有发出的消息都经过 PostgreSQL 发件箱，可重试、可追踪。
+**English** · [简体中文](README.zh-CN.md)
 
-运行只需要 **PostgreSQL + Bot 进程 + Worker 进程**。Redis 可选，只用于多实例共享限流。
+TypeScript / Node.js 24 / grammY / Fastify / PostgreSQL / Prisma. Users submit questions in a private chat (text or attachments), support agents reply from their private chat or a support group, and both sides can exchange any number of messages. Every outgoing message goes through a PostgreSQL outbox, so it can be retried and traced.
 
-## 功能
+Running it takes only **PostgreSQL + the Bot process + the Worker process**. Redis is optional and only used to share rate limits between multiple instances.
 
-- 用户：`/feedback` 提交（或 `INTAKE_MODE=direct` 直接发消息），支持图片、文件、语音、视频等；随手发的消息会带「发给客服」按钮，一点即提交；工单处理期间直接发消息或「回复」客服消息即可补充；`/my_feedbacks`、`/ticket <编号>` 查看进度；中英双语；资料导出与一次性确认删除。
-- 客服：多个管理员（`ADMIN_IDS`）或一个客服群（`ADMIN_CHAT_ID`），群可开「每个工单一个话题」（`ADMIN_USE_TOPICS`）。直接回复通知或在话题里打字就是回复用户；通知上的按钮跟随工单状态（受理 / 已解决 / 结案 / 重新打开）。
-- 管理命令：`/tickets`（分页筛选）、`/ticket`、`/search`、`/reply`、`/assign`、`/resolve`、`/close`、`/reopen`、`/set_status`、`/ban`、`/unban`、`/deliveries`、`/delivery`、`/stats`、`/status`。工单用短编号 `#12`，在话题里或回复通知时可省略。
-- 可靠性：命令回执与按用户串行化防重放；发件箱按聊天保序、跨聊天并行，`LISTEN/NOTIFY` 即时唤醒，指数退避重试，永久失败停放待人工处理。
-- 观测：日志和 Sentry 不含消息正文与凭据；`/live`、`/ready`、受保护的 `/ops/health` 与 Prometheus `/metrics`。发送卡住、积压、投递失败、Worker 停止时直接在 Telegram 提醒管理员。
-- 免维护部署：一键部署的服务器每天自动更新（失败自动回滚并通知）、自动备份并上传、自动安装安全更新。
+## Features
 
-外部消息投递在「Telegram 已发送、数据库确认前进程崩溃」的窗口仍可能重复一次，这是 Telegram API 的限制。
+- Users: submit with `/feedback` (or just send a message with `INTAKE_MODE=direct`), with images, files, voice messages, video and more; a message sent without a command gets a "Send to support" button that submits it in one tap; while a ticket is being handled, send a message or reply to the agent's message to add to it; check progress with `/my_feedbacks` and `/ticket <number>`; Chinese and English; data export and deletion with a one-time confirmation.
+- Support agents: several admins (`ADMIN_IDS`) or one support group (`ADMIN_CHAT_ID`), where the group can use one topic per ticket (`ADMIN_USE_TOPICS`). Replying to a notification, or typing in the ticket's topic, replies to the user; the buttons on a notification follow the ticket status (take / resolved / close / reopen).
+- Admin commands: `/tickets` (paged, with filters), `/ticket`, `/search`, `/reply`, `/assign`, `/resolve`, `/close`, `/reopen`, `/set_status`, `/ban`, `/unban`, `/deliveries`, `/delivery`, `/stats`, `/status`. Tickets have short numbers such as `#12`, which can be omitted inside a topic or when replying to a notification.
+- Reliability: command receipts and per-user serialization prevent replays; the outbox keeps order within a chat and sends to different chats in parallel, is woken at once by `LISTEN/NOTIFY`, retries with exponential backoff, and parks permanent failures for manual handling.
+- Observability: logs and Sentry contain no message bodies or credentials; `/live`, `/ready`, the protected `/ops/health` and Prometheus `/metrics`. Admins are alerted directly in Telegram when sending is stuck, a backlog builds up, a delivery fails or the Worker stops.
+- Maintenance-free deployment: servers set up with the one-command scripts update themselves daily (with automatic rollback and a notification on failure), back up and upload automatically, and install security updates automatically.
 
-## 本地运行
+An outgoing message can still be sent twice if the process crashes after Telegram has accepted it but before the database has recorded it. This is a limit of the Telegram API.
 
-安装 Node.js 24、pnpm 10.21.0、Docker，并从 BotFather 创建一个测试用 Bot。
+## Running locally
+
+Install Node.js 24, pnpm 10.21.0 and Docker, and create a test bot with BotFather.
 
 ```bash
 cp .env.example .env
-# 填写 BOT_TOKEN、DATABASE_URL；把自己的 Telegram ID 填进 ADMIN_IDS（给机器人发 /id 可查）
+# Fill in BOT_TOKEN and DATABASE_URL; put your own Telegram ID in ADMIN_IDS (send /id to the bot to get it)
 docker compose up -d postgres
 pnpm install --frozen-lockfile
 pnpm db:generate
 pnpm db:deploy
 pnpm dev
-# 第二个终端：所有消息发送、保留清理和心跳都由 Worker 负责
+# Second terminal: the Worker does all message sending, retention cleanup and heartbeats
 pnpm dev:worker
-pnpm doctor   # 自检：数据库、迁移、Telegram、客服群权限
+pnpm doctor   # Self-check: database, migrations, Telegram, support group permissions
 ```
 
-发送 `/help` 查看命令。生产和测试必须使用不同 Bot Token；本地 polling 会删除当前 Token 的 Webhook。
+Send `/help` to see the commands. Production and test must use different bot tokens; local polling deletes the webhook of the current token.
 
-### 使用客服群
+### Using a support group
 
-1. 建一个超级群，把机器人拉进去并设为管理员（话题模式还需开启群「话题」并给机器人「管理话题」权限）。
-2. 在群里发 `/id` 拿到群 ID（负数），填入 `ADMIN_CHAT_ID`；需要话题时设 `ADMIN_USE_TOPICS=true`。
-3. 群里所有成员都能处理工单，只拉信任的客服进群。运行 `pnpm commands:sync` 让群里显示管理命令菜单。
+1. Create a supergroup, add the bot and make it an admin (topic mode also needs "Topics" enabled in the group and the "Manage topics" permission for the bot).
+2. Send `/id` in the group to get the group ID (a negative number) and put it in `ADMIN_CHAT_ID`; set `ADMIN_USE_TOPICS=true` if you want topics.
+3. Every member of the group can handle tickets, so only add agents you trust. Run `pnpm commands:sync` to show the admin command menu in the group.
 
-## 验证
+## Verification
 
 ```bash
 pnpm release:verify
@@ -48,28 +50,28 @@ pnpm audit --audit-level moderate
 docker build -t grammy-bot:staging .
 ```
 
-集成测试必须指向一个隔离、已迁移的测试数据库；`pnpm test:integration` 缺少配置时会直接失败。
+Integration tests must point to an isolated, migrated test database; `pnpm test:integration` fails immediately if the configuration is missing.
 
 ```bash
 DATABASE_URL=postgresql://.../grammy_test pnpm db:deploy
 TEST_DATABASE_URL=postgresql://.../grammy_test pnpm test:integration
 ```
 
-## 部署
+## Deployment
 
-生产环境运行 Bot 和 Worker 两个进程，迁移单独执行。Worker 负责发送所有消息，必须一直运行。
+Production runs two processes, Bot and Worker, and migrations run separately. The Worker sends every message and must be running all the time.
 
-- **完全免费的云服务器**：在 Oracle Cloud Shell 运行 `bash <(curl -fsSL https://raw.githubusercontent.com/Kukutx/gram-tg/develop/deploy/oracle-free.sh)`，见 [Oracle 永久免费服务器一键部署](docs/DEPLOY.md#oracle-永久免费服务器一键部署)。
-- **Google Cloud 免费服务器**（公网 IP 约 3.6 美元/月）：打开 [Cloud Shell](https://shell.cloud.google.com) 运行 `bash <(curl -fsSL https://raw.githubusercontent.com/Kukutx/gram-tg/develop/deploy/gcp-free.sh)`，按提示粘贴 Token 即可，见 [GCP 免费服务器一键部署](docs/DEPLOY.md#gcp-免费服务器一键部署)。
-- **任意一台服务器**：填好 `.env` 后运行 `bash deploy/up.sh`。这一步会完成构建、迁移、启动和自检，默认 polling 模式，不需要域名。详见 [部署指南](docs/DEPLOY.md)，其中包括 webhook + 自动 HTTPS、备份恢复、从 v1.5 升级和上线检查清单。
-- **Google Cloud**：Cloud Run + Cloud SQL，支持 GitHub Actions 审批发布，见 [GCP_DEPLOY.md](docs/GCP_DEPLOY.md)。
-- **其他平台**：使用同一个 Dockerfile，见 [部署指南](docs/DEPLOY.md#选哪种方式)。
+- **Completely free cloud server**: run `bash <(curl -fsSL https://raw.githubusercontent.com/Kukutx/gram-tg/develop/deploy/oracle-free.sh)` in Oracle Cloud Shell. See [One-command deployment on an Oracle Always Free server](docs/DEPLOY.md#oracle-永久免费服务器一键部署) (Chinese).
+- **Google Cloud free server** (about 3.6 USD per month for the public IP): open [Cloud Shell](https://shell.cloud.google.com), run `bash <(curl -fsSL https://raw.githubusercontent.com/Kukutx/gram-tg/develop/deploy/gcp-free.sh)` and paste the token when asked. See [One-command deployment on a free GCP server](docs/DEPLOY.md#gcp-免费服务器一键部署).
+- **Any server**: fill in `.env`, then run `bash deploy/up.sh`. This builds, migrates, starts and self-checks; it uses polling mode by default, so no domain is needed. See the [deployment guide](docs/DEPLOY.md), which also covers webhook + automatic HTTPS, backup and restore, upgrading from v1.5 and a go-live checklist.
+- **Google Cloud**: Cloud Run + Cloud SQL, with approval-gated releases from GitHub Actions. See [GCP_DEPLOY.md](docs/GCP_DEPLOY.md) (Chinese).
+- **Other platforms**: use the same Dockerfile. See the [deployment guide](docs/DEPLOY.md#选哪种方式).
 
-## 文档
+## Documentation
 
-- [架构](docs/ARCHITECTURE.md)：数据模型、更新处理顺序、发件箱与并发、目录结构、扩展方式。
-- [运维手册](docs/OPERATIONS.md)：健康检查、客服日常、发送失败处理、隐私请求、常见问题。
-- [安全](docs/SECURITY.md)、[个人数据导出](docs/PRIVACY_EXPORT.md)、[发布与依赖锁定](docs/RELEASE_POLICY.md)。
-- v1.x 历史文档在 [docs/history](docs/history/README.md)。
+- [Architecture](docs/ARCHITECTURE.md) (Chinese): data model, update processing order, outbox and concurrency, directory layout, how to extend.
+- [Operations manual](docs/OPERATIONS.md) (Chinese): health checks, daily support work, handling failed sends, privacy requests, FAQ.
+- [Security](docs/SECURITY.md) (Chinese; the vulnerability reporting section is also in English), [personal data export](docs/PRIVACY_EXPORT.md) (Chinese), [releases and dependency locking](docs/RELEASE_POLICY.md) (Chinese).
+- v1.x historical documents are in [docs/history](docs/history/README.md) (Chinese).
 
-不要把真实 Token 放进源码、命令行参数、URL 或日志。所有配置都通过环境变量或 Secret Manager 注入。
+Never put real tokens in source code, command-line arguments, URLs or logs. All configuration is injected through environment variables or Secret Manager.
